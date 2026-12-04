@@ -33,22 +33,16 @@ jobs:
         bash attachment.sh
         ls $PROJECT_DIR/out
 
-    # TODO BG not sure why this is required, but after fiddling with node-pre-gyp for a while I can't get it to work without this
-    - name: Install node-dump-syms
-      if: runner.os == 'Linux'
-      run: |
-        npm i -g @mapbox/node-pre-gyp
-        npm i -g node-dump-syms 
-
     - name: Upload Symbols
-      uses: BugSplat-Git/symbol-upload@main
-      with:
-        clientId: "${{ secrets.SYMBOL_UPLOAD_CLIENT_ID }}"
-        clientSecret: "${{ secrets.SYMBOL_UPLOAD_CLIENT_SECRET }}"
-        database: "${{ secrets.BUGSPLAT_DATABASE }}"
-        application: "my-ubuntu-crasher"
-        version: "1.0.0"
-        files: "myUbuntuCrasher"
-        directory: "${{ env.PROJECT_DIR }}/out"
-        dumpSyms: true
-        node-version: "22"
+      working-directory: ${{ env.PROJECT_DIR }}/scripts
+      env:
+        BUGSPLAT_CLIENT_ID: ${{ secrets.SYMBOL_UPLOAD_CLIENT_ID }}
+        BUGSPLAT_CLIENT_SECRET: ${{ secrets.SYMBOL_UPLOAD_CLIENT_SECRET }}
+        BUGSPLAT_DATABASE: ${{ secrets.BUGSPLAT_DATABASE }}
+        BUGSPLAT_APP_NAME: my-ubuntu-crasher
+        BUGSPLAT_APP_VERSION: 1.0.0
+      run: |
+        # symbols.sh skips the upload without credentials; in CI that is an error
+        : "${BUGSPLAT_CLIENT_ID:?The SYMBOL_UPLOAD_CLIENT_ID secret is not set}"
+        : "${BUGSPLAT_CLIENT_SECRET:?The SYMBOL_UPLOAD_CLIENT_SECRET secret is not set}"
+        bash symbols.sh

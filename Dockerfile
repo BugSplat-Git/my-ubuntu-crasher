@@ -1,7 +1,7 @@
 FROM ubuntu:21.10
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt update -y
-RUN apt install -y git python llvm clang
+RUN apt install -y git python llvm clang curl ca-certificates
 
 ENV HOME=/home/foo
 ENV CRASHPAD_CHECKOUT_DIR=$HOME/Desktop/crashpad/crashpad
