@@ -13,12 +13,12 @@
 
 ## Introduction 👋
 
-This sample demonstrates Linux C++ crash reporting with [BugSplat](https://bugsplat.com) and [Crashpad](https://chromium.googlesource.com/crashpad/crashpad/+/master/README.md). The `my-ubuntu-crasher` sample includes a [prebuilt version](https://github.com/BugSplat-Git/my-ubuntu-crasher/tree/main/crashpad/lib) of Crashpad and [symbol-upload](https://github.com/BugSPlat-Git/symbol-upload) to create `.sym` files and upload them to BugSplat.
+This sample demonstrates Linux C++ crash reporting with [BugSplat](https://bugsplat.com) and [Crashpad](https://chromium.googlesource.com/crashpad/crashpad/+/master/README.md). The `my-ubuntu-crasher` sample includes a [prebuilt version](https://github.com/BugSplat-Git/my-ubuntu-crasher/tree/main/crashpad/lib) of Crashpad and uses the [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) to create `.sym` files and upload them to BugSplat.
 
 ## Steps 🥾
 
-1. Ensure `git`, `git-lfs`, `llvm`, `build-essential`, and `clang` are installed on your machine
-2. Clone this repository and ensure all files, including git-lfs artifact `symbol-upload-linux` were downloaded correctly
+1. Ensure `git`, `curl`, `llvm`, `build-essential`, and `clang` are installed on your machine
+2. Clone this repository
 3. Build main.cpp with debug information and a build ID and link the Crashpad libraries using clang
 
 ```bash
@@ -35,17 +35,15 @@ clang++ -pthread $PROJECT_DIR/main.cpp \
     -Wl,--build-id
 ```
 
-4. Generate and upload symbols to BugSplat using symbol-upload and the `--dumpSyms` flag
+4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. `scripts/symbols.sh` downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs:
 
 ```bash
-$CRASHPAD_DIR/tools/symbol-upload-linux -b $BUGSPLAT_DATABASE \
+bugsplat symbols upload -b $BUGSPLAT_DATABASE \
     -a $BUGSPLAT_APP_NAME \
     -v $BUGSPLAT_APP_VERSION \
-    -u $BUGSPLAT_EMAIL \
-    -p $BUGSPLAT_PASSWORD \
     -d $PROJECT_DIR/out \
-    -f $MODULE_NAME \
-    --dumpSyms
+    -f "{$MODULE_NAME,*.so.2}" \
+    --dump-syms
 ```
 
 5. Run the output executable to generate a crash report
