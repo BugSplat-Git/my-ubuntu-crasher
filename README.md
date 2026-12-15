@@ -35,7 +35,7 @@ clang++ -pthread $PROJECT_DIR/main.cpp \
     -Wl,--build-id
 ```
 
-4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. `scripts/symbols.sh` downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs:
+4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. Then run `bash symbols.sh` from the `scripts` folder. It downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs that copy of `bugsplat`, which isn't on your `PATH`, as follows:
 
 ```bash
 bugsplat symbols upload -b $BUGSPLAT_DATABASE \
