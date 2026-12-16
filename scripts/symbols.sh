@@ -2,9 +2,16 @@
 source exports.sh
 
 # The BugSplat CLI reads the database's OAuth Client ID and Client Secret from these variables.
-if [ -z "$BUGSPLAT_CLIENT_ID" ] || [ -z "$BUGSPLAT_CLIENT_SECRET" ]; then
-    echo "Warning: BUGSPLAT_CLIENT_ID and BUGSPLAT_CLIENT_SECRET are not set, so symbols were not uploaded."
-    exit 0
+# Without them, fail the build: crash reports need symbols to show function names and line numbers.
+MISSING=""
+for NAME in BUGSPLAT_CLIENT_ID BUGSPLAT_CLIENT_SECRET; do
+    if [ -z "${!NAME}" ]; then
+        MISSING="${MISSING:+$MISSING and }$NAME"
+    fi
+done
+if [ -n "$MISSING" ]; then
+    echo "Error: Missing $MISSING. Set BUGSPLAT_CLIENT_ID and BUGSPLAT_CLIENT_SECRET in the build's environment to upload symbols to BugSplat." >&2
+    exit 1
 fi
 
 # The BugSplat CLI release to download. To move to a newer release, change the version and

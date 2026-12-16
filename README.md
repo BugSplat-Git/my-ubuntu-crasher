@@ -35,7 +35,7 @@ clang++ -pthread $PROJECT_DIR/main.cpp \
     -Wl,--build-id
 ```
 
-4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. Then run `bash symbols.sh` from the `scripts` folder. It downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs that copy of `bugsplat`, which isn't on your `PATH`, as follows:
+4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. Then run `bash symbols.sh` from the `scripts` folder. It downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs that copy of `bugsplat`, which isn't on your `PATH`, as follows. `symbols.sh`, and `build.sh`, which runs it, fail if either variable is missing:
 
 ```bash
 bugsplat symbols upload -b $BUGSPLAT_DATABASE \
@@ -44,6 +44,15 @@ bugsplat symbols upload -b $BUGSPLAT_DATABASE \
     -d $PROJECT_DIR/out \
     -f "{$MODULE_NAME,*.so.2}" \
     --dump-syms
+```
+
+To build with Docker instead, set the same two variables and pass them as build secrets, which Docker doesn't store in the image:
+
+```bash
+docker build --platform linux/amd64 \
+    --secret id=BUGSPLAT_CLIENT_ID,env=BUGSPLAT_CLIENT_ID \
+    --secret id=BUGSPLAT_CLIENT_SECRET,env=BUGSPLAT_CLIENT_SECRET \
+    -t my-ubuntu-crasher .
 ```
 
 5. Run the output executable to generate a crash report
