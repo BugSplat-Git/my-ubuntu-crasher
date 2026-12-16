@@ -13,12 +13,12 @@
 
 ## Introduction 👋
 
-This sample demonstrates Linux C++ crash reporting with [BugSplat](https://bugsplat.com) and [Crashpad](https://chromium.googlesource.com/crashpad/crashpad/+/master/README.md). The `my-ubuntu-crasher` sample includes a [prebuilt version](https://github.com/BugSplat-Git/my-ubuntu-crasher/tree/main/crashpad/lib) of Crashpad and [symbol-upload](https://github.com/BugSPlat-Git/symbol-upload) to create `.sym` files and upload them to BugSplat.
+This sample demonstrates Linux C++ crash reporting with [BugSplat](https://bugsplat.com) and [Crashpad](https://chromium.googlesource.com/crashpad/crashpad/+/master/README.md). The `my-ubuntu-crasher` sample includes a [prebuilt version](https://github.com/BugSplat-Git/my-ubuntu-crasher/tree/main/crashpad/lib) of Crashpad and uses the [BugSplat CLI](https://github.com/BugSplat-Git/bugsplat-cli) to create `.sym` files and upload them to BugSplat.
 
 ## Steps 🥾
 
-1. Ensure `git`, `git-lfs`, `llvm`, `build-essential`, and `clang` are installed on your machine
-2. Clone this repository and ensure all files, including git-lfs artifact `symbol-upload-linux` were downloaded correctly
+1. Ensure `git`, `curl`, `llvm`, `build-essential`, and `clang` are installed on your machine
+2. Clone this repository
 3. Build main.cpp with debug information and a build ID and link the Crashpad libraries using clang
 
 ```bash
@@ -35,17 +35,24 @@ clang++ -pthread $PROJECT_DIR/main.cpp \
     -Wl,--build-id
 ```
 
-4. Generate and upload symbols to BugSplat using symbol-upload and the `--dumpSyms` flag
+4. Generate and upload symbols to BugSplat using `bugsplat symbols upload` and the `--dump-syms` flag. Create an OAuth Client ID and Client Secret for your database on the [Integrations](https://app.bugsplat.com/v2/database/integrations#oauth) page and set them as `BUGSPLAT_CLIENT_ID` and `BUGSPLAT_CLIENT_SECRET`. Then run `bash symbols.sh` from the `scripts` folder. It downloads a pinned release of the BugSplat CLI to `crashpad/tools`, checks its SHA-256, and runs that copy of `bugsplat`, which isn't on your `PATH`, as follows. `symbols.sh`, and `build.sh`, which runs it, fail if either variable is missing:
 
 ```bash
-$CRASHPAD_DIR/tools/symbol-upload-linux -b $BUGSPLAT_DATABASE \
+bugsplat symbols upload -b $BUGSPLAT_DATABASE \
     -a $BUGSPLAT_APP_NAME \
     -v $BUGSPLAT_APP_VERSION \
-    -u $BUGSPLAT_EMAIL \
-    -p $BUGSPLAT_PASSWORD \
     -d $PROJECT_DIR/out \
-    -f $MODULE_NAME \
-    --dumpSyms
+    -f "{$MODULE_NAME,*.so.2}" \
+    --dump-syms
+```
+
+To build with Docker instead, set the same two variables and pass them as build secrets, which Docker doesn't store in the image:
+
+```bash
+docker build --platform linux/amd64 \
+    --secret id=BUGSPLAT_CLIENT_ID,env=BUGSPLAT_CLIENT_ID \
+    --secret id=BUGSPLAT_CLIENT_SECRET,env=BUGSPLAT_CLIENT_SECRET \
+    -t my-ubuntu-crasher .
 ```
 
 5. Run the output executable to generate a crash report

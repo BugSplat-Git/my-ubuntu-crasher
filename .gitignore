@@ -4,3 +4,4 @@ crashpad/bin/new
 crashpad/bin/pending
 crashpad/bin/settings.dat
 /out
+crashpad/tools/bugsplat-cli-*

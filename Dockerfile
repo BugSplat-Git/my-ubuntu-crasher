@@ -1,7 +1,8 @@
-FROM ubuntu:21.10
+# syntax=docker/dockerfile:1
+FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt update -y
-RUN apt install -y git python llvm clang
+RUN apt install -y git python3 llvm clang curl ca-certificates
 
 ENV HOME=/home/foo
 ENV CRASHPAD_CHECKOUT_DIR=$HOME/Desktop/crashpad/crashpad
@@ -17,5 +18,8 @@ ENV BUGSPLAT_APP_VERSION=1.0.0
 RUN mkdir -p $HOME/Desktop/github/my-ubuntu-crasher
 COPY . $HOME/Desktop/github/my-ubuntu-crasher
 WORKDIR $HOME/Desktop/github/my-ubuntu-crasher/scripts
-RUN ./build.sh
+# build.sh uploads symbols. Secret mounts give it the credentials without storing them in an image layer.
+RUN --mount=type=secret,id=BUGSPLAT_CLIENT_ID,env=BUGSPLAT_CLIENT_ID \
+    --mount=type=secret,id=BUGSPLAT_CLIENT_SECRET,env=BUGSPLAT_CLIENT_SECRET \
+    ./build.sh
 CMD ${OUT_DIR}/${MODULE_NAME}
